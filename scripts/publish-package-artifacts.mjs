@@ -33,19 +33,11 @@ async function main() {
   const artifactDirectory = dirname(manifestPath);
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   const packagesByName = validateReleaseArtifactManifest(manifest);
-  const published = [];
-
+  // Verify the complete downloaded artifact set before the first registry write.
+  const artifacts = [];
   for (const packageName of manifest.publishOrder) {
     const entry = packagesByName[packageName];
-    if (!entry) {
-      throw new Error(`Release manifest is missing ${packageName}`);
-    }
     const tarball = resolve(artifactDirectory, entry.filename);
-    const args = ['publish', tarball, '--access', 'public'];
-    if (options.tag) {
-      args.push('--tag', options.tag);
-    }
-
     try {
       const { stdout: packedJson } = await execFileAsync(
         'tar',
@@ -53,6 +45,23 @@ async function main() {
         { maxBuffer: 1024 * 1024 }
       );
       assertPackedArtifactIdentity(entry, JSON.parse(packedJson));
+    } catch (error) {
+      throw new Error(
+        `Artifact prevalidation failed for ${entry.name}@${entry.version}; no packages published`,
+        { cause: error }
+      );
+    }
+    artifacts.push({ entry, tarball });
+  }
+
+  const published = [];
+  for (const { entry, tarball } of artifacts) {
+    const args = ['publish', tarball, '--access', 'public'];
+    if (options.tag) {
+      args.push('--tag', options.tag);
+    }
+
+    try {
       await execFileAsync('npm', args, {
         env: process.env,
         maxBuffer: 20 * 1024 * 1024,

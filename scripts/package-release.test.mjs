@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, delimiter, join } from 'node:path';
 import test from 'node:test';
 import {
   assertInternalDependencyCompatibility,
@@ -215,6 +225,10 @@ test('release artifact publisher accepts only the expected package DAG and flat 
     publisher.indexOf('assertPackedArtifactIdentity(entry,') <
       publisher.indexOf("await execFileAsync('npm'")
   );
+  assert.ok(
+    publisher.indexOf('artifacts.push({ entry, tarball })') <
+      publisher.indexOf("await execFileAsync('npm'")
+  );
 });
 
 test('release workflows reserve OIDC authority for hosted publication', () => {
@@ -281,4 +295,84 @@ test('production release gates the checked-out tagged commit inside the project 
     tagValidation.includes('run: node scripts/validate-release-tag.mjs "$TAG_NAME"')
   );
   assert.doesNotMatch(tagValidation, /run:.*\$\{\{/);
+});
+
+test('publisher validates the complete set before the first registry write', () => {
+  const temp = mkdtempSync(join(tmpdir(), 'amaryllis-publisher-test-'));
+  try {
+    const bin = join(temp, 'bin');
+    mkdirSync(bin);
+    const npmLog = join(temp, 'npm-calls.jsonl');
+    writeFileSync(
+      join(bin, 'npm'),
+      [
+        '#!/usr/bin/env node',
+        "require('node:fs').appendFileSync(",
+        "  process.env.PUBLISH_LOG, JSON.stringify(process.argv.slice(2)) + '\\n'",
+        ');',
+        '',
+      ].join('\n'),
+      { mode: 0o755 }
+    );
+
+    const entries = [
+      { name: '@micrantha/amaryllis', version: '0.1.0', filename: 'core.tgz' },
+      {
+        name: '@micrantha/react-native-amaryllis',
+        version: '0.1.7',
+        filename: 'root.tgz',
+      },
+      {
+        name: '@micrantha/amaryllis-components',
+        version: '0.1.0',
+        filename: 'components.tgz',
+      },
+    ];
+    const pack = (entry, version) => {
+      const stage = join(temp, entry.filename + '-stage');
+      mkdirSync(join(stage, 'package'), { recursive: true });
+      writeFileSync(
+        join(stage, 'package', 'package.json'),
+        JSON.stringify({ name: entry.name, version })
+      );
+      execFileSync('tar', ['-czf', join(temp, entry.filename), '-C', stage, 'package']);
+    };
+    for (const [index, entry] of entries.entries()) {
+      pack(entry, index === 2 ? '9.9.9' : entry.version);
+    }
+    const manifestPath = join(temp, 'package-release.json');
+    writeFileSync(
+      manifestPath,
+      JSON.stringify({ schemaVersion: 1, publishOrder: [...publishOrder], packages: entries })
+    );
+    const env = {
+      ...process.env,
+      PATH: `${bin}${delimiter}${process.env.PATH ?? ''}`,
+      PUBLISH_LOG: npmLog,
+    };
+    const run = () =>
+      execFileSync(
+        process.execPath,
+        ['scripts/publish-package-artifacts.mjs', '--manifest', manifestPath],
+        { env, stdio: 'pipe' }
+      );
+
+    assert.throws(run, /Command failed/);
+    assert.equal(existsSync(npmLog), false, 'no npm writes before all tarballs pass');
+
+    pack(entries[2], entries[2].version);
+    run();
+    const published = readFileSync(npmLog, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => basename(JSON.parse(line)[1]));
+    assert.deepEqual(published, entries.map((entry) => entry.filename));
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test('canary publication serializes without cancelling in-flight npm writes', () => {
+  const source = readFileSync('.github/workflows/canary-publish.yml', 'utf8');
+  assert.match(source, /concurrency:\s*\n  group: canary-publish\s*\n  cancel-in-progress: false/);
 });
