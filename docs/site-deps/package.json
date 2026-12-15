@@ -1,0 +1,11 @@
+{
+  "name": "amaryllis-website",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@micrantha/phyllotaxis": "0.1.0-alpha.3"
+  },
+  "scripts": {
+    "verify": "cmp node_modules/@micrantha/phyllotaxis/dist/chroma.css ../assets/phyllotaxis/chroma.css && cmp node_modules/@micrantha/phyllotaxis/LICENSE ../assets/phyllotaxis/LICENSE.txt"
+  }
+}

@@ -46,6 +46,24 @@ jobs:
           test -x "$toolchain/bin/yarn"
           printf '%s\n' "$toolchain/bin" >> "$GITHUB_PATH"
 
+      - name: Verify locked website design assets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          # Missing history (including merge queues) requires verification.
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- docs/site-deps docs/assets/phyllotaxis docs/index.html docs/site.css docs/theme.js docs/_config.yml)"
+            if [[ -z "$changed" ]]; then
+              echo "Website design assets unchanged"
+              exit 0
+            fi
+          fi
+          cd docs/site-deps
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify
+
       - name: Test change classification
         run: |
           node --test \

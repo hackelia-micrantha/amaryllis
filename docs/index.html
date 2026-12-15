@@ -9,15 +9,15 @@
       content="Amaryllis is an open-source React Native implementation for on-device multimodal AI, offline-first context, and governed adaptive components."
     />
     <meta name="author" content="Micrantha" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111" />
     <meta property="og:title" content="Amaryllis — On-device AI with enforceable boundaries" />
     <meta
       property="og:description"
       content="A React Native implementation for local multimodal inference and governed, spec-driven adaptive UI."
     />
     <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="assets/phyllotaxis/chroma.css" />
     <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#top">Skip to content</a>
@@ -33,11 +33,19 @@
         <a href="#fit">Fit</a>
         <a href="#quickstart">Quickstart</a>
         <a href="https://github.com/hackelia-micrantha/amaryllis">GitHub</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/>
+            <circle cx="12" cy="7" r="1.6" fill="currentColor"/>
+            <circle class="inverse-dot" cx="12" cy="17" r="1.6" fill="var(--phyllotaxis-color-canvas)"/>
+          </svg>
+        </button>
       </nav>
     </header>
 
-    <main id="top" class="shell page-stack">
-      <section class="hero panel">
+    <main id="top" class="shell page-stack" tabindex="-1">
+      <section class="hero">
         <div class="hero-mark">
           <img src="amaryllis-128.png" alt="Amaryllis flower mark" />
         </div>
@@ -131,17 +139,13 @@
           </p>
           <a class="text-link" href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/security-model.md">Read the security model</a>
         </div>
-        <div class="flow" aria-label="Amaryllis architecture flow">
-          <div><span>Application UI</span><small>React Native components and product logic</small></div>
-          <b>↓</b>
-          <div><span>Contracts and policy</span><small>Specs, schemas, registries, validation, and lifecycle rules</small></div>
-          <b>↓</b>
-          <div><span>Amaryllis APIs</span><small>Provider, hooks, controller, and context interfaces</small></div>
-          <b>↓</b>
-          <div><span>Native runtime</span><small>Android and iOS on-device model execution</small></div>
-          <b>↓</b>
-          <div><span>Model assets</span><small>Application-selected local models and adapters</small></div>
-        </div>
+        <ol class="flow" aria-label="Amaryllis architecture flow">
+          <li><span>Application UI</span><small>React Native components and product logic</small></li>
+          <li><span>Contracts and policy</span><small>Specs, schemas, registries, validation, and lifecycle rules</small></li>
+          <li><span>Amaryllis APIs</span><small>Provider, hooks, controller, and context interfaces</small></li>
+          <li><span>Native runtime</span><small>Android and iOS on-device model execution</small></li>
+          <li><span>Model assets</span><small>Application-selected local models and adapters</small></li>
+        </ol>
       </section>
 
       <section class="section">
@@ -248,11 +252,11 @@
         <div class="code-grid">
           <div class="code-card">
             <p class="label">Install</p>
-            <pre><code>npm install @micrantha/react-native-amaryllis</code></pre>
+            <pre tabindex="0" aria-label="Install command"><code>npm install @micrantha/react-native-amaryllis</code></pre>
           </div>
           <div class="code-card">
             <p class="label">Provider</p>
-            <pre><code>import { LLMProvider } from '@micrantha/react-native-amaryllis';
+            <pre tabindex="0" aria-label="Provider example"><code>import { LLMProvider } from '@micrantha/react-native-amaryllis';
 
 &lt;LLMProvider config={{
   modelPath: 'gemma3-1b-it-int4.task',
@@ -264,7 +268,7 @@
           </div>
           <div class="code-card">
             <p class="label">Streaming</p>
-            <pre><code>import { useInferenceAsync } from '@micrantha/react-native-amaryllis';
+            <pre tabindex="0" aria-label="Streaming example"><code>import { useInferenceAsync } from '@micrantha/react-native-amaryllis';
 
 const generate = useInferenceAsync({
   onResult: (text, isFinal) =&gt; {
