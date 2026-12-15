@@ -32,9 +32,7 @@ describe('audience presentation fixtures', () => {
     const neutral = audiencePresentation('unknown');
     expect(neutral?.props.eyebrow).toBe('Amaryllis overview');
     expect(neutral?.props.proofPoints).toHaveLength(3);
-    expect(audiencePresentation(resolveAudience({}).audience)).toEqual(
-      neutral
-    );
+    expect(audiencePresentation(resolveAudience({}).audience)).toEqual(neutral);
     expect(
       audiencePresentation(
         resolveAudience({
