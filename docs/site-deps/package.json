@@ -6,6 +6,6 @@
     "@micrantha/phyllotaxis": "0.1.0-alpha.3"
   },
   "scripts": {
-    "verify": "cmp node_modules/@micrantha/phyllotaxis/dist/chroma.css ../assets/phyllotaxis/chroma.css && cmp node_modules/@micrantha/phyllotaxis/LICENSE ../assets/phyllotaxis/LICENSE.txt"
+    "verify": "node -e \"const { readFileSync } = require('node:fs'); for (const [source, target] of [['node_modules/@micrantha/phyllotaxis/dist/chroma.css', '../assets/phyllotaxis/chroma.css'], ['node_modules/@micrantha/phyllotaxis/LICENSE', '../assets/phyllotaxis/LICENSE.txt']]) { if (!readFileSync(source).equals(readFileSync(target))) throw new Error('Asset mismatch: ' + target); }\""
   }
 }
