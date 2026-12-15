@@ -33,8 +33,8 @@ The current hashes are deterministic identity and drift-detection values. They a
 `PersonalizedComponent` currently follows this path:
 
 ```text
-component name
-  -> registry lookup
+exact component-name@SemVer identity
+  -> exact registry lookup
   -> registered personalization contract
   -> untrusted structured output
   -> JSON Schema validation
@@ -68,7 +68,11 @@ Registration and hydration validate:
 - optional spec and runtime-contract hashes against recomputed values;
 - explicit replacement semantics for an existing versioned key.
 
-An unversioned lookup resolves the registry's latest known entry for that component name. The project does not yet provide full compatibility negotiation or signed manifest verification.
+`registry.get('card@1.2.3')` and `registry.getExact('card@1.2.3')` perform exact lookups. An unversioned `registry.get('card')` does not select the latest implementation; a missing exact key returns `undefined`. `PersonalizedComponent` requires the exact versioned identity as its `name` prop. If no entry matches, it renders the caller-provided fallback or nothing; it does not look up another version.
+
+For intentional moving selection in development or tooling, use `registry.getLatest('card')`: highest stable SemVer, falling back to the highest prerelease when no stable version exists. `getLatest('card', { includePrerelease: true })` compares stable and prerelease versions by SemVer precedence. Invalid SemVer is rejected on registration and hydration. Equal-precedence build-metadata variants remain distinct exact identities; do not rely on a moving selector for executable runtime authority.
+
+This is a pre-1.0 migration from implicit latest selection. Use a reviewed exact identity at runtime; only callers deliberately requesting a moving selector should migrate to `getLatest`. See [ComponentRegistry version authority](concepts.md#componentregistry-version-authority). The project does not yet provide full compatibility negotiation or signed manifest verification.
 
 ## Policy Enforcement Boundary
 

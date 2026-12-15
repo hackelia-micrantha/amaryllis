@@ -22,8 +22,8 @@ The personalization model preserves adaptive behavior while keeping product auth
 ## Implemented Lifecycle
 
 ```text
-component name
-  -> registry lookup
+exact component-name@SemVer identity
+  -> exact registry lookup
   -> registered personalization contract
   -> AI invocation
   -> untrusted structured output
@@ -33,7 +33,7 @@ component name
   -> registered component render
 ```
 
-Rendering does not occur directly from raw model output.
+Rendering does not occur directly from raw model output. Pass the exact versioned identity to `PersonalizedComponent` (for example, `name="SummaryCard@0.1.0"`). If the registry has no matching entry, the caller-provided fallback or no render is used; there is no implicit latest-version lookup. Applications remain responsible for authorizing the fallback. See [Registry and validation](registry-and-validation.md#registry-identity-checks).
 
 The current runtime path validates data against the registered contract. It does not automatically execute the package's full `PolicyEngine` for every personalization call.
 
