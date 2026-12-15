@@ -1,73 +1,12 @@
+/* Amaryllis composition; shared values come from the released Chroma CSS. */
 :root {
-  color-scheme: light dark;
-
-  --phyllotaxis-space-none: 0;
-  --phyllotaxis-space-xs: 0.25rem;
-  --phyllotaxis-space-sm: 0.5rem;
-  --phyllotaxis-space-md: 1rem;
-  --phyllotaxis-space-lg: 1.5rem;
-  --phyllotaxis-space-xl: 2rem;
-  --phyllotaxis-gutter-page: 1rem;
-  --phyllotaxis-content-width-narrow: 46rem;
-  --phyllotaxis-content-width-readable: 70rem;
-  --phyllotaxis-content-width-wide: 82rem;
-  --phyllotaxis-content-width-full: 100%;
-
-  --phyllotaxis-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --phyllotaxis-font-display: var(--phyllotaxis-font-body);
-  --phyllotaxis-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --phyllotaxis-type-body-size: 1rem;
-  --phyllotaxis-type-body-line-height: 1.45;
-  --phyllotaxis-type-title-size: 1.75rem;
-  --phyllotaxis-type-title-line-height: 1.15;
-  --phyllotaxis-type-title-weight: 700;
-  --phyllotaxis-type-heading-size: 1.25rem;
-  --phyllotaxis-type-heading-line-height: 1.25;
-  --phyllotaxis-type-heading-weight: 700;
-  --phyllotaxis-type-meta-size: 0.875rem;
-  --phyllotaxis-type-meta-line-height: 1.35;
-
-  --phyllotaxis-color-canvas: light-dark(#ffffff, #111111);
-  --phyllotaxis-color-surface: light-dark(#f5f5f5, #1b1b1b);
-  --phyllotaxis-color-text: light-dark(#111111, #eeeeee);
-  --phyllotaxis-color-text-muted: light-dark(#555555, #bbbbbb);
-  --phyllotaxis-color-border: light-dark(#a0a0a0, #666666);
-  --phyllotaxis-color-link: light-dark(#0000ee, #8ab4f8);
-  --phyllotaxis-color-link-visited: light-dark(#551a8b, #c58af9);
-  --phyllotaxis-color-focus: light-dark(#111111, #ffffff);
-  --phyllotaxis-color-selection: light-dark(#cfe3ff, #294a70);
-  --phyllotaxis-color-selection-text: light-dark(#111111, #ffffff);
-
-  --amaryllis-surface-a: var(--phyllotaxis-color-surface);
-  --amaryllis-surface-b: var(--phyllotaxis-color-surface);
-  --amaryllis-surface-c: var(--phyllotaxis-color-surface);
-  --amaryllis-surface-d: var(--phyllotaxis-color-surface);
-  --amaryllis-code-bg: light-dark(#111a17, #070b09);
-  --amaryllis-code-ink: #e8f2ed;
+  --amaryllis-radius: 0.75rem;
+  --amaryllis-runtime: light-dark(#e8eef4, #283747);
+  --amaryllis-context: light-dark(#e8efe7, #263a32);
+  --amaryllis-components: light-dark(#f3ecdf, #3b3428);
 }
-
-[data-phyllotaxis-scheme="light"] {
-  color-scheme: light;
-}
-
-[data-phyllotaxis-scheme="dark"] {
-  color-scheme: dark;
-}
-
-::selection {
-  background-color: var(--phyllotaxis-color-selection);
-  color: var(--phyllotaxis-color-selection-text);
-}
-
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
+* { box-sizing: border-box; }
+html { background: var(--phyllotaxis-color-canvas); }
 body {
   margin: 0;
   color: var(--phyllotaxis-color-text);
@@ -77,567 +16,114 @@ body {
   line-height: var(--phyllotaxis-type-body-line-height);
   overflow-wrap: anywhere;
 }
-
-a {
-  color: var(--phyllotaxis-color-link);
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
+::selection {
+  background: var(--phyllotaxis-color-selection);
+  color: var(--phyllotaxis-color-selection-text);
 }
-
-a:visited {
-  color: var(--phyllotaxis-color-link-visited);
-}
-
-a:focus-visible {
-  outline: 3px solid var(--phyllotaxis-color-focus);
-  outline-offset: 3px;
-}
-
-.skip-link {
-  position: absolute;
-  z-index: 10;
-  top: 0.5rem;
-  left: 0.5rem;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--phyllotaxis-color-border);
-  background: var(--phyllotaxis-color-surface);
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: none;
-}
-
+a { color: var(--phyllotaxis-color-link); text-underline-offset: .14em; }
+a:visited { color: var(--phyllotaxis-color-link-visited); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--phyllotaxis-color-focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.skip-link { position: absolute; inset-block-start: .5rem; inset-inline-start: .5rem; z-index: 1; padding: .5rem; background: var(--phyllotaxis-color-canvas); }
+.skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .shell {
-  width: calc(100% - 2rem);
-  max-width: var(--phyllotaxis-content-width-readable);
+  width: min(var(--phyllotaxis-content-width-wide), calc(100% - 2 * var(--phyllotaxis-gutter-page)));
   margin-inline: auto;
 }
-
 .nav {
-  min-height: 3.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.5rem;
-  border-bottom: 2px solid var(--phyllotaxis-color-border);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--phyllotaxis-color-text);
-  font-weight: 800;
-}
-
-.brand:visited {
-  color: var(--phyllotaxis-color-text);
-}
-
-.brand img {
-  width: 2rem;
-  height: 2rem;
-}
-
-.nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.75rem;
-}
-
-.nav-links a {
-  padding-block: 0.25rem;
-  font-weight: 650;
-}
-
-.page-stack {
   display: grid;
-  gap: 0;
-  padding-block: 0 3rem;
-}
-
-.panel,
-.feature-panel,
-.callout,
-.section {
-  border: 0;
-  background: transparent;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  padding: 1.5rem 1rem;
-  border-inline: 1px solid var(--phyllotaxis-color-border);
-  background: var(--amaryllis-surface-a);
-}
-
-.hero-mark {
-  padding: 0;
-  background: transparent;
-}
-
-.hero-mark img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.eyebrow,
-.label {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.eyebrow {
-  color: var(--phyllotaxis-color-text-muted);
-}
-
-h1,
-h2,
-h3 {
-  color: var(--phyllotaxis-color-text);
-  font-family: var(--phyllotaxis-font-display);
-  overflow-wrap: anywhere;
-}
-
-h1 {
-  max-width: 27ch;
-  margin: 0.35rem 0 0.75rem;
-  font-size: var(--phyllotaxis-type-title-size);
-  font-weight: var(--phyllotaxis-type-title-weight);
-  line-height: var(--phyllotaxis-type-title-line-height);
-}
-
-h2 {
-  max-width: 30ch;
-  margin: 0.3rem 0 0.65rem;
-  font-size: var(--phyllotaxis-type-heading-size);
-  font-weight: var(--phyllotaxis-type-heading-weight);
-  line-height: var(--phyllotaxis-type-heading-line-height);
-}
-
-h3 {
-  margin: 0.25rem 0;
-  font-size: var(--phyllotaxis-type-heading-size);
-  font-weight: var(--phyllotaxis-type-heading-weight);
-  line-height: var(--phyllotaxis-type-heading-line-height);
-}
-
-p {
-  margin-block: 0.5rem;
-}
-
-.lead,
-.section-heading > p:last-of-type,
-.callout p,
-.card p,
-.mode-grid p,
-.signal-grid span,
-.guardrails span,
-.flow small {
-  color: var(--phyllotaxis-color-text-muted);
-}
-
-.lead,
-.section-heading > p:last-of-type {
-  max-width: 70ch;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: var(--phyllotaxis-space-md);
+  padding-block: var(--phyllotaxis-space-md);
+  border-bottom: 1px solid var(--phyllotaxis-color-border);
 }
-
-.button {
-  min-height: 2.75rem;
+.brand { display: inline-flex; align-items: center; gap: var(--phyllotaxis-space-sm); color: var(--phyllotaxis-color-text); font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+.brand:visited { color: var(--phyllotaxis-color-text); }
+.brand img { width: 2.25rem; height: 2.25rem; }
+.nav-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-md); }
+.nav-links a { font-size: var(--phyllotaxis-type-meta-size); }
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--phyllotaxis-color-border);
-  color: var(--phyllotaxis-color-link);
-  background: var(--phyllotaxis-color-surface);
-  font-weight: 800;
-  transition:
-    background-color 120ms ease-out,
-    border-color 120ms ease-out,
-    transform 120ms ease-out;
-}
-
-.button:visited {
-  color: var(--phyllotaxis-color-link-visited);
-}
-
-@media (hover: hover) {
-  .button:hover {
-    background: var(--amaryllis-surface-c);
-    transform: translateY(-1px);
-  }
-}
-
-.button:active {
-  border-color: var(--phyllotaxis-color-focus);
-  transform: translateY(0);
-}
-
-.button-outline {
-  font-weight: 650;
-}
-
-.text-link {
-  display: inline-block;
-  margin-top: 0.35rem;
-  font-weight: 700;
-}
-
-.status-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 1rem;
-  color: var(--phyllotaxis-color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.status-row span + span::before {
-  content: "·";
-  margin-right: 0.45rem;
-}
-
-.state {
-  width: fit-content;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.signal-grid,
-.card-grid,
-.mode-grid,
-.guardrails,
-.fit-grid,
-.code-grid {
-  display: grid;
-  gap: 0;
-  margin-top: 1rem;
-}
-
-.signal-grid,
-.card-grid.three,
-.mode-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.signal-grid > *,
-.card-grid > *,
-.mode-grid > *,
-.guardrails > *,
-.fit-grid > * {
-  min-width: 0;
-  padding: 0 1rem;
-}
-
-.signal-grid > :first-child,
-.card-grid > :first-child,
-.mode-grid > :first-child,
-.guardrails > :first-child,
-.fit-grid > :first-child {
-  padding-left: 0;
-}
-
-.signal-grid > * + *,
-.card-grid > * + *,
-.mode-grid > * + *,
-.guardrails > * + *,
-.fit-grid > * + * {
-  border-left: 1px solid var(--phyllotaxis-color-border);
-}
-
-.code-grid > * {
-  min-width: 0;
-  padding: 0.8rem;
-}
-
-.signal-grid strong,
-.signal-grid span,
-.guardrails strong,
-.guardrails span,
-.flow span,
-.flow small {
-  display: block;
-}
-
-.signal-grid span,
-.guardrails span,
-.flow small {
-  margin-top: 0.2rem;
-  font-size: 0.88rem;
-}
-
-.section {
-  display: grid;
-  gap: 1rem;
-  padding-block: 1.5rem;
-  border-bottom: 1px solid var(--phyllotaxis-color-border);
-  scroll-margin-top: 1rem;
-}
-
-.section-heading {
-  max-width: 64rem;
-}
-
-.card {
-  min-height: 0;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   background: transparent;
+  color: var(--phyllotaxis-color-text);
+  cursor: pointer;
 }
-
-.tint-blue,
-.tint-green,
-.tint-amber {
-  background: transparent;
+.theme-icon { display: block; width: 24px; height: 24px; }
+.page-stack { display: grid; gap: calc(1.5 * var(--phyllotaxis-space-xl)); padding-block: var(--phyllotaxis-space-xl); }
+h1, h2, h3 { font-family: var(--phyllotaxis-font-display); margin-block: 0 var(--phyllotaxis-space-sm); }
+h1 { font-size: clamp(var(--phyllotaxis-type-title-size), 4.2vw, 2.75rem); line-height: var(--phyllotaxis-type-title-line-height); font-weight: var(--phyllotaxis-type-title-weight); letter-spacing: -.02em; }
+h2 { font-size: var(--phyllotaxis-type-title-size); line-height: var(--phyllotaxis-type-title-line-height); }
+h3 { font-size: var(--phyllotaxis-type-heading-size); line-height: var(--phyllotaxis-type-heading-line-height); }
+p { margin-block: 0 var(--phyllotaxis-space-md); }
+p:last-child { margin-bottom: 0; }
+.eyebrow, .label { color: var(--phyllotaxis-color-text-muted); font-size: var(--phyllotaxis-type-meta-size); font-weight: 600; margin-bottom: var(--phyllotaxis-space-sm); }
+.lead, .section-heading > p:last-of-type { max-width: var(--phyllotaxis-content-width-narrow); }
+.hero { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: start; gap: var(--phyllotaxis-space-xl); }
+.hero-mark { padding-top: var(--phyllotaxis-space-lg); }
+.hero-mark img { display: block; width: 100%; height: auto; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-lg); margin-block: var(--phyllotaxis-space-lg); }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-md); border: 1px solid var(--phyllotaxis-color-border); border-radius: var(--amaryllis-radius); background: var(--phyllotaxis-color-surface); font-weight: 600; }
+.button-outline { background: transparent; }
+.status-row { display: flex; flex-wrap: wrap; gap: var(--phyllotaxis-space-xs) var(--phyllotaxis-space-lg); font-size: var(--phyllotaxis-type-meta-size); color: var(--phyllotaxis-color-text-muted); }
+.signal-grid { margin-top: var(--phyllotaxis-space-xl); padding-top: var(--phyllotaxis-space-lg); border-top: 1px solid var(--phyllotaxis-color-border); }
+.signal-grid, .card-grid.three, .mode-grid, .code-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--phyllotaxis-space-lg); }
+.signal-grid strong, .signal-grid span, .guardrails strong, .guardrails span { display: block; }
+.signal-grid span, .guardrails span, .flow small { color: var(--phyllotaxis-color-text-muted); margin-top: var(--phyllotaxis-space-xs); }
+.section { display: grid; gap: var(--phyllotaxis-space-lg); scroll-margin-top: var(--phyllotaxis-space-lg); }
+.section-heading { max-width: var(--phyllotaxis-content-width-narrow); }
+.card, .fit-card { min-width: 0; }
+/* A capability tile is one surface; surrounding sections stay flat. */
+.tint-blue, .tint-green, .tint-amber {
+  border-radius: var(--amaryllis-radius);
+  padding: var(--phyllotaxis-space-lg);
 }
-
-.compact .card {
-  min-height: 0;
+.tint-blue { background: var(--amaryllis-runtime); }
+.tint-green { background: var(--amaryllis-context); }
+.tint-amber { background: var(--amaryllis-components); }
+.compact > .card { border-top: 1px solid var(--phyllotaxis-color-border); padding-top: var(--phyllotaxis-space-md); }
+.split { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--phyllotaxis-space-xl); align-items: start; }
+.flow { list-style: none; margin: 0; padding: 0; border-inline-start: 2px solid var(--phyllotaxis-color-border); }
+.flow li { padding: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-lg); }
+.flow li + li { margin-top: 0; }
+.flow span, .flow small { display: block; }
+.flow span { font-weight: 600; }
+.feature-panel { padding-block-start: var(--phyllotaxis-space-lg); border-top: 1px solid var(--phyllotaxis-color-border); }
+.mode-grid article > span { color: var(--phyllotaxis-color-text-muted); font-family: var(--phyllotaxis-font-mono); font-size: var(--phyllotaxis-type-meta-size); }
+.guardrails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--phyllotaxis-space-lg); padding-top: var(--phyllotaxis-space-lg); border-top: 1px solid var(--phyllotaxis-color-border); }
+.fit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--phyllotaxis-space-lg); align-items: start; }
+.fit-card { padding-top: var(--phyllotaxis-space-md); border-top: 2px solid var(--phyllotaxis-color-border); }
+.fit-positive { border-top-color: light-dark(#315e46, #a8dfbf); }
+ul { padding-inline-start: var(--phyllotaxis-space-lg); margin-block: 0; }
+li + li { margin-top: var(--phyllotaxis-space-sm); }
+.code-grid { grid-template-columns: 1fr; gap: var(--phyllotaxis-space-md); }
+.code-card { min-width: 0; }
+pre { margin: 0; overflow-x: auto; padding: var(--phyllotaxis-space-md); border: 1px solid var(--phyllotaxis-color-border); border-radius: var(--amaryllis-radius); background: var(--phyllotaxis-color-surface); white-space: pre; overflow-wrap: normal; }
+code { font-family: var(--phyllotaxis-font-mono); font-size: .875em; }
+.callout { border-top: 1px solid var(--phyllotaxis-color-border); padding-top: var(--phyllotaxis-space-xl); }
+.callout .actions { margin: 0; }
+.footer { display: flex; flex-wrap: wrap; gap: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-lg); padding-block: var(--phyllotaxis-space-lg); border-top: 1px solid var(--phyllotaxis-color-border); color: var(--phyllotaxis-color-text-muted); font-size: var(--phyllotaxis-type-meta-size); }
+@media (max-width: 58rem) {
+  .nav { grid-template-columns: minmax(0, 1fr); }
+  .nav-links { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; }
 }
-
-.split {
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
-  align-items: start;
+@media (max-width: 44rem) {
+  .hero, .split, .signal-grid, .card-grid.three, .mode-grid, .guardrails, .fit-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-mark { width: 4.5rem; padding-top: 0; }
+  .page-stack { gap: calc(1.5 * var(--phyllotaxis-space-xl)); }
+  .feature-panel { padding-block-start: var(--phyllotaxis-space-lg); }
 }
-
-.flow {
-  display: grid;
-  gap: 0;
-  padding-left: 1rem;
-  border-left: 2px solid var(--phyllotaxis-color-border);
-}
-
-.flow div {
-  padding-block: 0.55rem;
-  background: transparent;
-}
-
-.flow div + b {
-  border-top: 1px solid var(--phyllotaxis-color-border);
-}
-
-.flow b {
-  height: 0;
-  overflow: hidden;
-}
-
-.feature-panel {
-  padding-inline: 1rem;
-  border-inline: 1px solid var(--phyllotaxis-color-border);
-  border-bottom: 0;
-  background: var(--amaryllis-surface-d);
-}
-
-.mode-grid article,
-.mode-grid article:nth-child(1),
-.mode-grid article:nth-child(2),
-.mode-grid article:nth-child(3) {
-  background: transparent;
-}
-
-.mode-grid article > span {
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.guardrails {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.guardrails div {
-  background: transparent;
-}
-
-.fit-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.fit-card,
-.fit-positive {
-  background: transparent;
-}
-
-.fit-card ul {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.fit-card li + li {
-  margin-top: 0.55rem;
-}
-
-.code-grid {
-  grid-template-columns: 0.7fr 1.35fr 1.35fr;
-  gap: 0.75rem;
-}
-
-.code-card {
-  background: var(--amaryllis-code-bg);
-}
-
-.code-card .label {
-  color: #b8c7c1;
-}
-
-pre {
-  margin: 0;
-  overflow-x: auto;
-  white-space: pre;
-}
-
-code {
-  color: var(--amaryllis-code-ink);
-  font-family: var(--phyllotaxis-font-mono);
-  font-size: 0.82rem;
-  line-height: 1.65;
-}
-
-.callout {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-inline: 1rem;
-  border-inline: 1px solid var(--phyllotaxis-color-border);
-  border-bottom: 0;
-  background: var(--amaryllis-surface-c);
-}
-
-.callout .actions {
-  flex-shrink: 0;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 1rem 2rem;
-  border-top: 2px solid var(--phyllotaxis-color-border);
-  color: var(--phyllotaxis-color-text-muted);
-  font-size: 0.88rem;
-}
-
-@media (max-width: 56rem) {
-  .nav {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .nav-links {
-    justify-content: flex-start;
-  }
-
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-mark {
-    width: 6rem;
-  }
-
-  .signal-grid,
-  .card-grid.three,
-  .mode-grid,
-  .code-grid,
-  .fit-grid,
-  .split {
-    grid-template-columns: 1fr;
-  }
-
-  .signal-grid > *,
-  .card-grid > *,
-  .mode-grid > *,
-  .guardrails > *,
-  .fit-grid > * {
-    padding: 0.9rem 0;
-    border-left: 0;
-  }
-
-  .signal-grid > * + *,
-  .card-grid > * + *,
-  .mode-grid > * + *,
-  .guardrails > * + *,
-  .fit-grid > * + * {
-    border-top: 1px solid var(--phyllotaxis-color-border);
-  }
-
-  .callout {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 42rem) {
-  .shell {
-    width: calc(100% - 1rem);
-  }
-
-  .nav-links {
-    gap: 0.6rem;
-  }
-
-  .guardrails {
-    grid-template-columns: 1fr;
-  }
-
-  .footer {
-    flex-direction: column;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .button,
-  .button:hover,
-  .button:active,
-  .skip-link,
-  .skip-link:focus {
-    transition-duration: 0ms;
-    transform: none;
-  }
-
-  .skip-link:not(:focus) {
-    transform: translateY(-200%);
-  }
-}
-
 @media (forced-colors: active) {
-  .panel,
-  .feature-panel,
-  .callout,
-  .section,
-  .hero-mark,
-  .signal-grid,
-  .card-grid,
-  .mode-grid,
-  .guardrails,
-  .fit-grid,
-  .code-grid,
-  .flow,
-  .button,
-  .status-row span {
-    forced-color-adjust: auto;
-  }
+  .tint-blue, .tint-green, .tint-amber { border: 1px solid CanvasText; }
+  .fit-card, .feature-panel, .button, pre { border-color: CanvasText; }
+  .theme-icon .inverse-dot { fill: Canvas; }
+  :focus-visible { outline-color: Highlight; }
 }

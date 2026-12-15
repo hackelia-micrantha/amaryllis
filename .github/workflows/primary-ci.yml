@@ -46,6 +46,24 @@ jobs:
           test -x "$toolchain/bin/yarn"
           printf '%s\n' "$toolchain/bin" >> "$GITHUB_PATH"
 
+      - name: Verify locked website design assets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          # Missing history (including merge queues) requires verification.
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- docs/site-deps docs/assets/phyllotaxis docs/index.html docs/site.css docs/theme.js docs/_config.yml)"
+            if [[ -z "$changed" ]]; then
+              echo "Website design assets unchanged"
+              exit 0
+            fi
+          fi
+          cd docs/site-deps
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify
+
       - name: Test change classification
         run: |
           node --test \
@@ -304,10 +322,6 @@ jobs:
         if: needs.changes.outputs.run_components == 'true'
         run: yarn prepare
 
-      - name: Validate package metadata and outputs
-        if: needs.changes.outputs.run_components == 'true'
-        run: node scripts/validate-packages.mjs
-
       - name: Dry-run components package archive
         if: needs.changes.outputs.run_components == 'true'
         run: npm pack --dry-run
@@ -339,13 +353,42 @@ jobs:
         if: needs.changes.outputs.run_root == 'true'
         run: yarn prepare
 
-      - name: Validate package metadata and outputs
-        if: needs.changes.outputs.run_root == 'true'
-        run: node scripts/validate-packages.mjs
-
       - name: Dry-run main package archive
         if: needs.changes.outputs.run_root == 'true'
         run: npm pack --dry-run
+
+  package-preflight:
+    needs: [changes, lint, test, components-package]
+    if: needs.changes.outputs.run_root == 'true' || needs.changes.outputs.run_components == 'true'
+    runs-on: runner-amaryllis
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Test package release contracts
+        run: node --test scripts/package-release.test.mjs
+
+      - name: Typecheck core package
+        run: yarn workspace @micrantha/amaryllis typecheck
+
+      - name: Build core package
+        run: yarn workspace @micrantha/amaryllis build
+
+      - name: Build main package
+        run: yarn prepare
+
+      - name: Build components package
+        run: yarn workspace @micrantha/amaryllis-components build
+
+      - name: Validate package metadata and outputs
+        run: node scripts/validate-packages.mjs
+
+      - name: Pack and verify clean consumer
+        run: node scripts/package-preflight.mjs --output-dir package-artifacts
 
   build-android:
     needs: changes
