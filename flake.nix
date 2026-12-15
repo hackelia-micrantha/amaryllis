@@ -47,6 +47,7 @@
               nodejs
               yarnLauncher
               pkgs.git
+              pkgs.diffutils
               pkgs.gnumake
               pkgs.pkg-config
               pkgs.python3
