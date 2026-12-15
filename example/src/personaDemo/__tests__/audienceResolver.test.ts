@@ -56,7 +56,10 @@ describe('deterministic audience resolution', () => {
     { label: 'markup', queryValues: ['<script>alert(1)</script>'] },
     { label: 'null', queryValues: [null] },
     { label: 'number', queryValues: [42] },
-    { label: 'coercible object', queryValues: [{ toString: () => 'developer' }] },
+    {
+      label: 'coercible object',
+      queryValues: [{ toString: () => 'developer' }],
+    },
   ])('rejects $label query occurrences', ({ queryValues }) => {
     expect(
       resolveAudience({
