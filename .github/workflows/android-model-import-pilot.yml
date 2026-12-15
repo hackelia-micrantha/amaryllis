@@ -58,9 +58,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             'platforms;android-35' 'build-tools;35.0.0' \
             'ndk;27.1.12297006' \
-            'system-images;android-35;google_apis;x86_64'
+            'system-images;android-35;default;x86_64'
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed |
-            grep -E 'platforms;android-35|build-tools;35.0.0|ndk;27.1.12297006|system-images;android-35;google_apis;x86_64'
+            grep -E 'platforms;android-35|build-tools;35.0.0|ndk;27.1.12297006|system-images;android-35;default;x86_64'
           "$ANDROID_HOME/platform-tools/adb" version
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
       - name: Build actual debug APK
@@ -102,7 +102,7 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           avdmanager create avd --force \
             --name "$AVD_NAME" \
-            --package 'system-images;android-35;google_apis;x86_64' \
+            --package 'system-images;android-35;default;x86_64' \
             --device 'pixel_6'
           emulator -list-avds | grep -Fx -- "$AVD_NAME" || {
             echo 'BLOCKED: AVD creation did not produce a discoverable device'

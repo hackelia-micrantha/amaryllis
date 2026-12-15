@@ -53,6 +53,8 @@ def adb(serial: str, *args: str, timeout: int = 30) -> str:
 
 
 def snapshot(serial: str) -> bytes:
+    # UIAutomator can return success without replacing a previous hierarchy.
+    adb(serial, "shell", "rm", "-f", "/sdcard/window.xml")
     adb(serial, "shell", "uiautomator", "dump", "/sdcard/window.xml", timeout=35)
     data = subprocess.run(
         ["adb", "-s", serial, "exec-out", "cat", "/sdcard/window.xml"],
