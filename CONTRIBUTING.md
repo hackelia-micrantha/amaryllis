@@ -97,6 +97,20 @@ We use [TypeScript](https://www.typescriptlang.org/) for type checking, [ESLint]
 
 Our pre-commit hooks verify that the linter and tests pass when committing.
 
+The test pyramid uses deterministic unit and property tests plus a JS/native
+contract fixture that exercises request ownership, cancellation and terminal
+events. Pull-request CI runs the applicable root and Components suites, separate
+coverage gates, and native tracker/example-build checks according to change
+classification. The fixture is not native-device inference evidence.
+
+Property tests use fixed seeds and 100 cases per property by default. Nightly
+CI runs both suites with `AMARYLLIS_PROPERTY_NIGHTLY=true` (1,000 cases per
+property). Keep the full Components Jest suite when measuring package-wide
+coverage; use the reported fast-check seed, path and counterexample to replay
+a failing property. Release validation reuses the deterministic test gates and
+the existing package/consumer checks. No real-model download is required by
+these property tests.
+
 ### Publishing to npm
 
 Releases follow the approved [release process](./RELEASE.md).
