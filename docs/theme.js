@@ -19,7 +19,8 @@
     if (mode === 'system') delete root.dataset.phyllotaxisScheme;
     else root.dataset.phyllotaxisScheme = mode;
     const toggle = document.getElementById('theme-toggle');
-    if (toggle) toggle.setAttribute('aria-pressed', String(effectiveScheme() === 'dark'));
+    if (toggle)
+      toggle.setAttribute('aria-pressed', String(effectiveScheme() === 'dark'));
   }
 
   function select(next) {
