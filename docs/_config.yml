@@ -3,3 +3,4 @@
 # Their TSX examples contain literal {{ }} expressions that Jekyll parses as Liquid.
 exclude:
   - superpowers
+  - site-deps
