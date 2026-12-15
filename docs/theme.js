@@ -19,13 +19,7 @@
     if (mode === 'system') delete root.dataset.phyllotaxisScheme;
     else root.dataset.phyllotaxisScheme = mode;
     const toggle = document.getElementById('theme-toggle');
-    const state = document.getElementById('theme-state');
-    const scheme = effectiveScheme();
-    if (toggle) toggle.setAttribute('aria-pressed', String(scheme === 'dark'));
-    if (state) {
-      state.textContent =
-        mode === 'system' ? 'System: ' + scheme : 'Selected: ' + scheme;
-    }
+    if (toggle) toggle.setAttribute('aria-pressed', String(effectiveScheme() === 'dark'));
   }
 
   function select(next) {
@@ -54,15 +48,15 @@
     apply();
   });
   document.addEventListener('DOMContentLoaded', () => {
-    const controls = document.getElementById('theme-controls');
     const toggle = document.getElementById('theme-toggle');
-    const reset = document.getElementById('theme-system');
-    if (!controls || !toggle || !reset) return;
-    toggle.addEventListener('click', () =>
-      select(effectiveScheme() === 'dark' ? 'light' : 'dark')
-    );
-    reset.addEventListener('click', () => select('system'));
+    if (!toggle) return;
+    toggle.addEventListener('click', () => {
+      const next = effectiveScheme() === 'dark' ? 'light' : 'dark';
+      const systemScheme = media.matches ? 'dark' : 'light';
+      // Returning to the OS scheme resumes automatic theme selection.
+      select(next === systemScheme ? 'system' : next);
+    });
     apply();
-    controls.hidden = false;
+    toggle.hidden = false;
   });
 })();
