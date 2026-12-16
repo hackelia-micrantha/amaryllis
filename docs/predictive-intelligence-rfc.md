@@ -124,6 +124,14 @@ Stages: deterministic baseline; lightweight decision comparator; conditional ban
 
 The [research-informed experiment plans](research-experiments.md) consolidate the conditional E3 decision/routing and E4 state-model comparisons following the completed [#174 research review](https://github.com/hackelia-micrantha/amaryllis/issues/174). Representation quality, transition prediction and downstream task success are separate measurements. A similar latent observation cannot stand in for canonical state or goal attainment; reobserve state and authorize each effect independently. A distilled visual encoder is not a complete planner. The proposed numeric pilot thresholds are not accepted product requirements. #170/#171 retain sequencing and the baseline-first stop rule.
 
+## December 2026 literature refinements
+
+The routing study [2604.02367v1](https://arxiv.org/abs/2604.02367v1) did not establish downstream task quality or mobile viability. Keep the existing rules-first E3 comparison; include a no-routing control and independently judged ambiguous/clear tasks, and measure total task latency, missed useful generation and realized task success. Routing accuracy and confidence do not establish utility or permission.
+
+[ShiftWM-Bench, 2612.01237v1](https://arxiv.org/abs/2612.01237v1) distinguishes reaching a hidden shift from recovery after it. If E4 is justified, use matched synthetic revision/state changes, a common canonical starting state and equivalent bounded proposal budgets. Measure reachability and recovery separately, reobserve state before each advisory decision and reject stale or unauthorized outputs. No adaptation machinery or video planner is adopted.
+
+[Pott et al., 2612.10732v1](https://arxiv.org/abs/2612.10732v1) motivates inspectable adaptation and recoverable presentation. Reuse #131's existing variant/reason viewer and explicit selection/reset; preserve canonical state, registered identity and effect authorization. These literature findings refine the [existing experiment plans](research-experiments.md) without changing their gates or claiming reproduced results.
+
 ## References
 
 - [Li et al., A Contextual-Bandit Approach to Personalized News Article Recommendation](https://doi.org/10.1145/1772690.1772758)
