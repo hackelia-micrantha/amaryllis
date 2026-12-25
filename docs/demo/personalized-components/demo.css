@@ -1,0 +1,16 @@
+.audience-demo { max-width: var(--phyllotaxis-content-width-readable); }
+.audience-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--phyllotaxis-space-sm); margin-block: var(--phyllotaxis-space-sm); }
+.audience-actions select, .audience-actions button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--phyllotaxis-space-sm) var(--phyllotaxis-space-md);
+  border: 1px solid var(--phyllotaxis-color-border);
+  border-radius: var(--amaryllis-radius);
+  background: var(--phyllotaxis-color-canvas);
+  color: var(--phyllotaxis-color-text);
+  font: inherit;
+}
+.audience-actions button:not(:disabled) { cursor: pointer; }
+.audience-actions :disabled { opacity: .75; }
+#audience-portal > .section { border-top: 1px solid var(--phyllotaxis-color-border); padding-block-start: var(--phyllotaxis-space-lg); }
+#audience-resolution { white-space: pre-wrap; overflow-wrap: anywhere; }

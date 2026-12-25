@@ -84,6 +84,39 @@ Fallback base props must independently satisfy the same applicable contract, sem
 
 Use finite application-owned presentation tables and fixed registered IDs/versions. Review copy, ordering and links as ordinary source. Model output is not involved. Preserve the same navigation destinations, accessibility semantics, capability set and authorization rules across all variants. No dynamic imports, arbitrary JSX, URL or executable content, policy/spec mutation, registry replacement, pricing, eligibility or access decisions.
 
+## Static browser projection (implementation slice)
+
+The public-site route at `demo/personalized-components/` reuses the canonical
+TypeScript resolver from `example/src/personaDemo/audienceResolver.ts`. Its
+checked-in ES module is generated using the existing workspace TypeScript
+compiler; the existing root Jest suite verifies byte parity. Regenerate it
+explicitly with `node scripts/browser-audience-resolver.mjs --write` when the
+canonical source changes. No separate runtime package or browser bundler is
+required.
+
+This browser projection binds fixed, versioned HTML sections and validates
+complete permutations of existing capability, evidence and CTA nodes before
+changing reviewed text or their DOM order. Destinations are authored in HTML
+and never derived from audience input. It is an illustration of the same
+deterministic trust model, not an execution of the native React Native
+ComponentRegistry or PersonalizationEngine; the native example exercises those
+actual APIs independently. A binding mismatch or rejected presentation
+renders an application-owned static fallback. With JavaScript disabled, the
+neutral page and public navigation remain available.
+
+The browser's committed URL is the query authority. The bounded adapter admits
+at most one decoded audience occurrence (two occurrences suffice to reject
+duplicates). Manual selection does not rewrite the URL. Clearing a valid URL
+override uses same-document history navigation and resets manual state only
+after the synchronous navigation succeeds. Back/forward, fragment navigation
+and restoration from the back-forward cache resolve the committed URL again.
+No audience storage, analytics, inference or remote runtime resources are
+introduced; the site's existing optional theme preference is unrelated.
+
+The route is an implementation candidate, not deployment or native device
+qualification evidence. Browser and integration checks remain separate from
+native verification and from any publication decision.
+
 ## Scope and privacy
 
 No authentication, visitor classification, referrer/campaign inference, behavioral tracking, analytics, persistent profile, network inference, or cross-session storage. Explicit audience hints are public display choices and must not be treated as secrets or identity evidence. Do not put secrets or sensitive data in the URL; clearing the audience parameter removes it from the current URL, not necessarily browser history or infrastructure logs. Do not retain raw query values in demo diagnostics; underlying hosting/navigation logging is a separate concern and must not be represented as controlled by this resolver. Keep the example usable with no model artifact. No new package, runtime, framework or mandatory CI workflow.
