@@ -51,6 +51,17 @@ const actionSources = new Map(
   ].map(path => [relative('.', path), readFileSync(path, 'utf8')]),
 );
 
+test('primary CI runs once per PR update and retains protected-main and merge-group validation', () => {
+  const header = workflow.slice(0, workflow.indexOf('jobs:'));
+  assert.match(header, /push:\n    branches:\n      - main\n  pull_request:/);
+  assert.match(header, /pull_request:\n    branches:\n      - feature\/\*\n      - main\n  merge_group:/);
+  assert.match(header, /merge_group:\n    types:\n      - checks_requested/);
+  assertContainsAll(header, [
+    "group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}",
+    "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+  ]);
+});
+
 test('compatibility and SBOM jobs cancel only superseded PR runs', () => {
   const expected = [
     'concurrency:',
