@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-phyllotaxis-profile="utility">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Governed audience personalization — Amaryllis</title>
+    <meta name="description" content="An inspectable, deterministic presentation preference demo. No model or visitor profiling." />
+    <link rel="stylesheet" href="../../assets/phyllotaxis/chroma.css" />
+    <link rel="stylesheet" href="../../site.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script src="../../theme.js"></script>
+    <script type="module" src="audience-demo.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">Skip to content</a>
+    <header class="nav shell">
+      <a class="brand" href="../../" aria-label="Amaryllis home"><img src="../../amaryllis-128.png" alt="" /> Amaryllis</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../../">Project overview</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#trust">Trust boundary</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 2a10 10 0 0 1 0 20 5 5 0 0 1 0-10 5 5 0 0 0 0-10Z" fill="currentColor"/>
+            <circle cx="12" cy="7" r="1.6" fill="currentColor"/>
+            <circle class="inverse-dot" cx="12" cy="17" r="1.6" fill="var(--phyllotaxis-color-canvas)"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main id="top" class="shell page-stack audience-demo" tabindex="-1">
+      <section class="section">
+        <p class="eyebrow">Experimental · deterministic personalization</p>
+        <h1>One project, different presentation priorities.</h1>
+        <p>Audience choices are display preferences, not verified identities or permissions. All six views expose the same capabilities and public evidence. No model is needed.</p>
+        <div id="audience-controls" hidden>
+          <label for="audience-select">Presentation preference</label>
+          <div class="audience-actions">
+            <select id="audience-select" aria-describedby="audience-state">
+              <option value="unknown">Neutral</option>
+              <option value="developer">Developer</option>
+              <option value="security_reviewer">Security reviewer</option>
+              <option value="hiring_manager">Hiring manager</option>
+              <option value="open_source_contributor">Open-source contributor</option>
+              <option value="founder_customer">Founder/customer</option>
+            </select>
+            <button type="button" id="audience-reset">Reset preference</button>
+            <button type="button" id="audience-clear" hidden>Clear URL preference</button>
+          </div>
+          <p id="audience-state" role="status"></p>
+        </div>
+        <p id="audience-static-note">Neutral presentation. Interactive audience selection requires the local demo script.</p>
+      </section>
+      <div id="audience-portal" class="section" data-component="audience-portal@1.0.0">
+        <section id="audience-hero" class="section" data-component="audience-hero@1.0.0">
+          <div class="section-heading">
+            <h2 id="audience-headline">Governed on-device AI</h2>
+            <p id="audience-summary">Explore native inference, offline-first context and registered component contracts.</p>
+          </div>
+          <div id="audience-ctas" class="actions" aria-label="Project links">
+            <a id="cta-docs" class="button" href="https://github.com/hackelia-micrantha/amaryllis/tree/main/docs">Technical documentation</a>
+            <a id="cta-security" class="button button-outline" href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/security-model.md">Security model</a>
+            <a id="cta-source" class="button button-outline" href="https://github.com/hackelia-micrantha/amaryllis">Source code</a>
+          </div>
+        </section>
+        <section id="capabilities" class="section" data-component="audience-capabilities@1.0.0">
+          <h2>Capabilities</h2>
+          <div id="audience-capabilities" class="card-grid three">
+            <article id="cap-runtime" class="card tint-blue"><h3>Native inference</h3><p>On-device multimodal inference and streaming lifecycle handling.</p></article>
+            <article id="cap-context" class="card tint-green"><h3>Context</h3><p>Application-owned retrieval and storage interfaces.</p></article>
+            <article id="cap-components" class="card tint-amber"><h3>Governed components</h3><p>Typed specifications, explicit registry identity and validated personalization.</p></article>
+          </div>
+        </section>
+        <section id="evidence" class="section" data-component="audience-evidence@1.0.0">
+          <h2>Evidence and limitations</h2>
+          <ul id="audience-evidence">
+            <li id="ev-architecture"><a href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/architecture.md">Architecture and ownership</a></li>
+            <li id="ev-security"><a href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/security-model.md">Security model and residual risks</a></li>
+            <li id="ev-ci"><a href="https://github.com/hackelia-micrantha/amaryllis/actions">Build and test evidence</a></li>
+            <li id="ev-contribute"><a href="https://github.com/hackelia-micrantha/amaryllis/blob/main/CONTRIBUTING.md">Contribution workflow</a></li>
+            <li id="ev-fit"><a href="../../#fit">Use cases and constraints</a></li>
+          </ul>
+        </section>
+      </div>
+      <p id="audience-unavailable" hidden>Personalized presentation unavailable. <a href="../../">Open the reviewed project overview.</a></p>
+      <section class="section" aria-labelledby="resolution-title">
+        <h2 id="resolution-title">Resolved presentation</h2>
+        <p>Only admitted audience IDs and deterministic provenance are displayed. Confidence is rule metadata, not a probability of identity.</p>
+        <pre id="audience-resolution" aria-live="polite">Neutral static presentation — resolver not active.</pre>
+      </section>
+      <section id="trust" class="section" data-component="audience-trust@1.0.0">
+        <h2>Trust boundary</h2>
+        <p>The browser projection changes reviewed copy and ordering within fixed versioned HTML components. It cannot register executable components, change policy, add destinations or grant authority. The native example separately exercises the actual ComponentSpec registry and schema engine.</p>
+        <p>No audience analytics, storage, model calls or background requests. URL preferences are public and may remain in browser history or hosting logs. Local inference and device behavior require separate verification.</p>
+        <p><a href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/components/personalized-components-demo.md">Read the demo contract</a> · <a href="https://github.com/hackelia-micrantha/amaryllis/blob/main/docs/security-model.md">Security model</a></p>
+      </section>
+    </main>
+    <footer class="footer shell"><span>Amaryllis by Micrantha · MIT licensed</span><a href="../../">Project overview</a></footer>
+  </body>
+</html>
