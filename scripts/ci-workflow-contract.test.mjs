@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import test from 'node:test';
@@ -266,12 +266,12 @@ test('stable root jobs retain lightweight and expensive paths', () => {
   }
 });
 
-test('PR root tests and coverage use a single read-only execution', () => {
+test('PR and merge group each use a single read-only coverage execution', () => {
   const root = jobBlock('test');
   assertContainsAll(root, [
     'needs: changes',
     "github.event_name == 'pull_request' || needs.changes.result == 'success'",
-    "if: github.event_name != 'pull_request' && needs.changes.outputs.run_root == 'true'",
+    "if: github.event_name == 'push' && needs.changes.outputs.run_root == 'true'",
     "if: github.event_name == 'pull_request'",
     'yarn test --maxWorkers=2 --coverage',
     'Validate coverage thresholds',
@@ -283,7 +283,10 @@ test('PR root tests and coverage use a single read-only execution', () => {
     'uses: ./.github/actions/setup',
   ]);
   assert.doesNotMatch(root, /pull-requests: write/);
+  const coverageIf = "if: github.event_name == 'pull_request' || github.event_name == 'merge_group'";
+  assert.equal(root.split(coverageIf).length - 1, 2);
   const report = jobBlock('coverage-report');
+  assert.match(report, /!cancelled\(\) && github.event_name == 'pull_request' \}\}/);
   assertContainsAll(report, ['needs: test', 'pull-requests: write', 'COVERAGE_COMMENT:', 'JSON.parse(process.env.COVERAGE_COMMENT)']);
   assert.doesNotMatch(report, /actions\/checkout|\.\/\.github\/actions\/setup|yarn test/);
   assert.equal(actionSources.has('.github/workflows/coverage-gate.yml'), false);
@@ -607,4 +610,63 @@ test('external workflow and composite-action references are immutable', () => {
     sbom,
     /actions\/upload-artifact@[0-9a-f]{40} # \S+/,
   );
+});
+
+test('queue checks preserve separate compatibility, SBOM and workflow validation', () => {
+  for (const name of ['compat-matrix', 'sbom', 'workflow-lint']) {
+    const source = actionSources.get(`.github/workflows/${name}.yml`);
+    assert.match(source, /^  merge_group:\n    types: \[checks_requested\]$/m);
+    assert.match(source, /^  pull_request:$/m);
+  }
+  assertContainsAll(actionSources.get('.github/workflows/sbom.yml'), [
+    "if: github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
+  ]);
+});
+
+test('primary pilot observes all direct results without checkout or write access', () => {
+  const pilot = jobBlock('primary-admission-pilot');
+  const jobs = [...workflow.matchAll(/^  ([\w-]+):$/gm)]
+    .filter(match => match.index > workflow.indexOf('jobs:') && match[1] !== 'primary-admission-pilot')
+    .map(match => match[1]);
+  assertContainsAll(pilot, [
+    'permissions: {}',
+    'continue-on-error: true',
+    "always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')",
+    `needs: [${jobs.join(', ')}]`,
+    ...jobs.map(name => `needs.${name}.result`),
+  ]);
+  assert.doesNotMatch(pilot, /uses:|secrets\.|github\.token/);
+});
+
+test('primary pilot rejects missing evidence and unexpected skips in the actual shell step', () => {
+  const pilot = jobBlock('primary-admission-pilot');
+  const script = pilot.split('        run: |\n')[1];
+  assert.ok(script);
+  const full = {
+    GITHUB_EVENT_NAME: 'pull_request', GITHUB_STEP_SUMMARY: '/dev/null',
+    ROOT: 'true', COMPONENTS: 'true', NATIVE: 'true',
+    CHANGES: 'success', LINT: 'success', TEST: 'success', REPORT: 'success',
+    PACKAGE: 'success', LIBRARY: 'success', PREFLIGHT: 'success', ANDROID: 'success', IOS: 'success',
+  };
+  const queue = { ...full, GITHUB_EVENT_NAME: 'merge_group', REPORT: 'skipped' };
+  const components = { ...full, ROOT: 'false', NATIVE: 'false', ANDROID: 'skipped', IOS: 'skipped' };
+  const docs = { ...components, COMPONENTS: 'false', PREFLIGHT: 'skipped' };
+  function verify(env, expected) {
+    const result = spawnSync('bash', ['-c', script], { env, encoding: 'utf8' });
+    assert.equal(result.status, expected, JSON.stringify(env) + result.stderr);
+    if (expected) assert.match(result.stdout, /would block/);
+  }
+  for (const env of [docs, components, { ...full, COMPONENTS: 'false' }, full, queue]) {
+    verify(env, 0);
+    for (const [key, value] of Object.entries(env)) {
+      if (value === 'success') verify({ ...env, [key]: 'skipped' }, 1);
+    }
+  }
+  for (const patch of [
+    { CHANGES: 'failure' }, { IOS: 'cancelled' }, { TEST: '' }, { LINT: 'neutral' },
+    { ROOT: 'false' }, { COMPONENTS: 'invalid' }, { NATIVE: '' }, { REPORT: 'success' },
+    { GITHUB_EVENT_NAME: 'push' },
+  ]) verify({ ...queue, ...patch }, 1);
+  verify({ ...docs, PREFLIGHT: 'failure' }, 1);
 });
