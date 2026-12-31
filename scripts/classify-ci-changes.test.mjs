@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -88,4 +89,11 @@ test('missing and invalid path data fail closed', () => {
       runNative: true,
     });
   }
+});
+
+test('isolated queue qualification: positive control', () => {
+  if (process.env.GITHUB_EVENT_NAME !== 'merge_group') return;
+  assert.match(process.env.GITHUB_SHA, /^[0-9a-f]{40}$/);
+  console.log('Isolated queue candidate', process.env.GITHUB_SHA);
+  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), process.env.GITHUB_SHA);
 });
