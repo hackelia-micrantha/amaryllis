@@ -563,16 +563,16 @@ jobs:
           esac
           # The current classifier couples root and native validation.
           case "$ROOT:$COMPONENTS:$NATIVE" in
-            false:false:false) preflight=skipped; native=skipped ;;
-            false:true:false)  preflight=success; native=skipped ;;
-            true:false:true|true:true:true) preflight=success; native=success ;;
+            false:false:false) expected_preflight=skipped; expected_native=skipped ;;
+            false:true:false)  expected_preflight=success; expected_native=skipped ;;
+            true:false:true|true:true:true) expected_preflight=success; expected_native=success ;;
             *) reject classification ;;
           esac
           expect lint "$LINT" success
           expect test "$TEST" success
           expect components-package "$PACKAGE" success
           expect build-library "$LIBRARY" success
-          expect package-preflight "$PREFLIGHT" "$preflight"
-          expect build-android "$ANDROID" "$native"
-          expect build-ios "$IOS" "$native"
+          expect package-preflight "$PREFLIGHT" "$expected_preflight"
+          expect build-android "$ANDROID" "$expected_native"
+          expect build-ios "$IOS" "$expected_native"
           echo 'Primary outcomes matched. Separate workflows and review are outside this check.' >> "$GITHUB_STEP_SUMMARY"
