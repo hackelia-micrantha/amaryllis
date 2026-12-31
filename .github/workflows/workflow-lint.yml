@@ -1,6 +1,8 @@
 name: Workflow Lint
 
 on:
+  merge_group:
+    types: [checks_requested]
   pull_request:
     paths:
       - '.github/workflows/**'
@@ -16,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event_name == 'merge_group' && format('queue-{0}', github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
 
 jobs:
   actionlint:

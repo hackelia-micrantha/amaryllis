@@ -157,11 +157,11 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Run unit tests
-        if: github.event_name != 'pull_request' && needs.changes.outputs.run_root == 'true'
+        if: github.event_name == 'push' && needs.changes.outputs.run_root == 'true'
         run: yarn test --maxWorkers=2
 
       - name: Run tests with coverage summary
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         run: |
           yarn test --maxWorkers=2 --coverage \
             --coverageReporters=json-summary \
@@ -173,7 +173,7 @@ jobs:
 
       - name: Validate coverage thresholds
         id: validate_coverage
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -194,7 +194,7 @@ jobs:
           };
 
           const failures = Object.entries(limits)
-            .filter(([key, min]) => actual[key] < min)
+            .filter(([key, min]) => !Number.isFinite(actual[key]) || actual[key] < min)
             .map(([key, min]) => `${key}: ${actual[key]}% < ${min}%`);
 
           const body = [
@@ -517,3 +517,62 @@ jobs:
       - name: Build example for iOS
         run: |
           node .yarn/releases/yarn-3.6.1.cjs turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+
+  # Observe existing primary jobs only. Never require this advisory check.
+  primary-admission-pilot:
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+    needs: [changes, lint, test, coverage-report, components-package, build-library, package-preflight, build-android, build-ios]
+    runs-on: runner-amaryllis
+    permissions: {}
+    timeout-minutes: 2
+    continue-on-error: true
+    steps:
+      - name: Compare primary job outcomes with classified obligations
+        shell: bash
+        env:
+          ROOT: ${{ needs.changes.outputs.run_root }}
+          COMPONENTS: ${{ needs.changes.outputs.run_components }}
+          NATIVE: ${{ needs.changes.outputs.run_native }}
+          CHANGES: ${{ needs.changes.result }}
+          LINT: ${{ needs.lint.result }}
+          TEST: ${{ needs.test.result }}
+          REPORT: ${{ needs.coverage-report.result }}
+          PACKAGE: ${{ needs.components-package.result }}
+          LIBRARY: ${{ needs.build-library.result }}
+          PREFLIGHT: ${{ needs.package-preflight.result }}
+          ANDROID: ${{ needs.build-android.result }}
+          IOS: ${{ needs.build-ios.result }}
+        run: |
+          set -euo pipefail
+          echo '### Primary CI pilot only — no merge or release authority' >> "$GITHUB_STEP_SUMMARY"
+          reject() {
+            echo "::warning::Primary CI pilot would block on $1"
+            echo "Would block on $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          expect() {
+            [[ "$2" == "$3" ]] || reject "$1"
+          }
+          expect changes "$CHANGES" success
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) expect coverage-report "$REPORT" success ;;
+            merge_group)
+              expect coverage-report "$REPORT" skipped
+              expect full-classification "$ROOT:$COMPONENTS:$NATIVE" true:true:true ;;
+            *) reject event ;;
+          esac
+          # The current classifier couples root and native validation.
+          case "$ROOT:$COMPONENTS:$NATIVE" in
+            false:false:false) preflight=skipped; native=skipped ;;
+            false:true:false)  preflight=success; native=skipped ;;
+            true:false:true|true:true:true) preflight=success; native=success ;;
+            *) reject classification ;;
+          esac
+          expect lint "$LINT" success
+          expect test "$TEST" success
+          expect components-package "$PACKAGE" success
+          expect build-library "$LIBRARY" success
+          expect package-preflight "$PREFLIGHT" "$preflight"
+          expect build-android "$ANDROID" "$native"
+          expect build-ios "$IOS" "$native"
+          echo 'Primary outcomes matched. Separate workflows and review are outside this check.' >> "$GITHUB_STEP_SUMMARY"
