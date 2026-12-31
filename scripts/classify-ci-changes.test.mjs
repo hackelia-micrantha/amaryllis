@@ -89,3 +89,10 @@ test('missing and invalid path data fail closed', () => {
     });
   }
 });
+
+test('isolated queue qualification: negative control', () => {
+  if (process.env.GITHUB_EVENT_NAME !== 'merge_group') return;
+  assert.match(process.env.GITHUB_SHA, /^[0-9a-f]{40}$/);
+  console.log('Isolated queue candidate', process.env.GITHUB_SHA);
+  assert.fail('Expected rejection for isolated queue qualification');
+});
