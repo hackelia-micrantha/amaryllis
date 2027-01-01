@@ -426,11 +426,11 @@ test('only protected upstream main pushes select the iOS canary', () => {
   const main = {
     GITHUB_EVENT_NAME: 'push', GITHUB_REPOSITORY: 'hackelia-micrantha/amaryllis',
     GITHUB_REF: 'refs/heads/main', PROTECTED_REF: 'true', TARGET_ENV: 'self-hosted',
-    RUNNER_NAME: 'niobium-ios-canary', XCODE_VERSION: '16.4', INSTALLED: '16.4',
+    RUNNER_NAME: 'niobium-ios-canary', INSTALLED: '26.3',
   };
   function check(overrides, allowed) {
     const result = spawnSync('bash', ['-c',
-      'xcodebuild() { echo "Xcode $INSTALLED"; echo "Build version 16F6"; }\n' + script,
+      'xcodebuild() { echo "Xcode $INSTALLED"; echo "Build version 17C529"; }\n' + script,
     ], { env: { ...main, ...overrides }, encoding: 'utf8' });
     assert.equal(result.status, allowed ? 0 : 1, JSON.stringify(overrides) + result.stderr);
   }
@@ -438,11 +438,11 @@ test('only protected upstream main pushes select the iOS canary', () => {
   for (const rejected of [
     { GITHUB_REPOSITORY: 'fork/amaryllis' }, { GITHUB_REF: 'refs/heads/feature/test' },
     { PROTECTED_REF: 'false' }, { TARGET_ENV: 'github-hosted' },
-    { RUNNER_NAME: 'another-mac' }, { INSTALLED: '16.3' }, { INSTALLED: '16.40' },
+    { RUNNER_NAME: 'another-mac' }, { INSTALLED: '16.4' }, { INSTALLED: '26.30' },
   ]) check(rejected, false);
   for (const event of ['pull_request', 'merge_group']) {
     check({ GITHUB_EVENT_NAME: event }, false);
-    check({ GITHUB_EVENT_NAME: event, TARGET_ENV: 'github-hosted' }, true);
+    check({ GITHUB_EVENT_NAME: event, TARGET_ENV: 'github-hosted', INSTALLED: '16.4' }, true);
   }
 });
 
@@ -451,12 +451,13 @@ test('iOS bootstrap stays separate from the Linux Nix boundary', () => {
   assertContainsAll(ios, [
     'persist-credentials: false',
     'package-manager-cache: false',
-    "if: runner.environment == 'github-hosted' && env.turbo_cache_hit != 1",
     "TURBO_FORCE: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}",
     'node-version-file: .nvmrc',
     'node .yarn/releases/yarn-3.6.1.cjs install --immutable',
     'node .yarn/releases/yarn-3.6.1.cjs turbo run build:ios',
   ]);
+  assert.match(ios, /if: runner\.environment == 'github-hosted'\n +uses: maxim-lobanov\/setup-xcode@[0-9a-f]{40} # \S+\n +with:\n +xcode-version: '16\.4'/);
+  assert.equal(ios.match(/uses: maxim-lobanov\/setup-xcode@/g)?.length, 1);
   assert.match(ios, /uses: actions\/setup-node@[0-9a-f]{40} # \S+/);
   assert.doesNotMatch(ios, /uses: \.\/\.github\/actions\/setup|nix flake check|nix build/);
 

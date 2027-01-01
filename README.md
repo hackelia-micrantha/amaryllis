@@ -94,7 +94,7 @@ yarn workspace @micrantha/amaryllis-components build
 | --- | --- |
 | React Native | Tested with the repository's pinned React Native version |
 | Android | Example application built in CI |
-| iOS | Example application built in CI with Xcode 16.4 |
+| iOS | Example app targets Xcode 16.4 on hosted macOS and Xcode 26.3 on the protected main runner |
 | Node.js | Compatibility checks on Node.js 20, 22, and 24 |
 | Components | Included as `@micrantha/amaryllis-components` |
 

@@ -476,7 +476,6 @@ jobs:
           github.ref_protected && 'niobium-ios-canary' || 'macos-15' }}
     timeout-minutes: 35
     env:
-      XCODE_VERSION: 16.4
       TURBO_CACHE_DIR: .turbo/ios
     steps:
       - name: Validate iOS execution target before checkout
@@ -490,7 +489,7 @@ jobs:
             [[ "$GITHUB_REF" == refs/heads/main && "$PROTECTED_REF" == true ]]
             [[ "$TARGET_ENV" == self-hosted && "$RUNNER_NAME" == niobium-ios-canary ]]
             version="$(xcodebuild -version)"
-            [[ "${version%%$'\n'*}" == "Xcode $XCODE_VERSION" ]]
+            [[ "${version%%$'\n'*}" == "Xcode 26.3" ]]
           else
             [[ "$TARGET_ENV" == github-hosted ]]
           fi
@@ -499,6 +498,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Select hosted Xcode
+        if: runner.environment == 'github-hosted'
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '16.4'
 
       - name: Setup native Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
@@ -526,12 +531,6 @@ jobs:
           if [[ "$TURBO_CACHE_STATUS" == "HIT" ]]; then
             echo "turbo_cache_hit=1" >> "$GITHUB_ENV"
           fi
-
-      - name: Use appropriate Xcode version
-        if: runner.environment == 'github-hosted' && env.turbo_cache_hit != 1
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: Install CocoaPods dependencies
         if: env.turbo_cache_hit != 1
