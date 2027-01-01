@@ -91,6 +91,19 @@ After native pilot qualification, consider one optional exploration tool only if
 
 Evidence: [DroidAgent](https://arxiv.org/abs/2311.08649v1), [GPTDroid](https://arxiv.org/abs/2310.15780v1), [mobile GUI testing mapping](https://doi.org/10.1049/sfw2.12123); #174 A20–A22.
 
+## December 16, 2026 — targeted literature follow-up
+
+The completed 22-paper review (#174) remains historical. Four additional primary-source assessments refine existing E2/E3/E4/E6; see the follow-up on #174 and the linked owner issues. No independent reproduction, experiment execution, new architecture or altered admission gate.
+
+| Source / disposition | Existing plan refinement |
+| --- | --- |
+| [Front-Door Routing, 2604.02367v1](https://arxiv.org/abs/2604.02367v1) — conditional methodological refinement ([#170](https://github.com/hackelia-micrantha/amaryllis/issues/170#issuecomment-7786932360)) | E3: include a no-routing control, adjudicate ambiguous synthetic scenarios, and measure downstream task success and full routing-plus-inference latency. Classification accuracy and self-reported confidence alone cannot justify adoption. Keep the existing proposed call-reduction/non-inferiority criterion. |
+| [ShiftWM-Bench, 2612.01237v1](https://arxiv.org/abs/2612.01237v1) — evaluation lesson only ([#171](https://github.com/hackelia-micrantha/amaryllis/issues/171#issuecomment-7786934001)) | E4: if a residual sequential gap warrants the existing comparison, pair shifted/no-shift cases from a shared canonical state with equal proposal budgets. Separate reaching the shift from post-shift recovery; reobserve authority and reject stale/denied hints. Retain horizon and candidate caps; no latent implementation implied. |
+| [Mobile NPU efficiency, 2607.05475v2](https://arxiv.org/abs/2607.05475v2) — measurement refinement ([#117](https://github.com/hackelia-micrantha/amaryllis/issues/117#issuecomment-7786935781)) | E2: distinguish requested and observed backend/offload/fallback where measurable, prefill/TTFT from decode, and end-to-end task quality/latency from accelerator utilization. Unknown metrics stay unknown; no new profiler or runtime dependency. |
+| [Generative User Interfaces: A Definition and Design Space, 2612.10732v1](https://arxiv.org/abs/2612.10732v1) — design lesson ([#131](https://github.com/hackelia-micrantha/amaryllis/issues/131#issuecomment-7786937461)) | E6: show the selected registered variant, admitted reason and deterministic/optional-suggestion origin via the existing resolved-spec viewer; preserve correction/reset, task state, required actions and accessibility. No visitor telemetry or executable runtime generation. |
+
+The next conditional predictive slice remains E3 after #131 is verified and a concrete gap is established. E2 remains blocked on #122/#116 and the admitted physical adapter. E4 follows only a residual E3 gap. E1/E5/E7 are unchanged; completed #94/#158 work is not reopened.
+
 ## Disposition
 
 Retain existing MediaPipe, storage DI, ComponentSpec, deterministic fallback and test pyramid. The first conditional predictive comparison remains E3 after #131, not E4. Other experiments are independent only when their own owner and prerequisites permit them. Record evidence and stop decisions in the owner issue, with exact source, fixture and experiment identity. A completed literature review is not execution evidence, authority to acquire resources, or a reason to expand the roadmap.
