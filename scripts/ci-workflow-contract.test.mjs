@@ -408,10 +408,51 @@ test('workflow lint uses the repository toolchain without a container action', (
   assert.match(flake, /pkgs\.actionlint/);
 });
 
-test('hosted iOS bootstrap stays separate from the self-hosted Nix boundary', () => {
+test('only protected upstream main pushes select the iOS canary', () => {
+  const ios = jobBlock('build-ios');
+  const selector = ios.slice(ios.indexOf('runs-on:'), ios.indexOf('timeout-minutes:'));
+  assert.equal(selector.replace(/\s+/g, ' ').trim(),
+    "runs-on: >- ${{ github.repository == 'hackelia-micrantha/amaryllis' && " +
+    "github.event_name == 'push' && github.ref == 'refs/heads/main' && " +
+    "github.ref_protected && 'niobium-ios-canary' || 'macos-15' }}");
+  assert.doesNotMatch(ios, /continue-on-error:/);
+  assert.match(ios, /steps:\n      - name: Validate iOS execution target before checkout/);
+  const guard = ios.split('      - name: Checkout')[0];
+  assertContainsAll(guard, [
+    'TARGET_ENV: ${{ runner.environment }}',
+    'PROTECTED_REF: ${{ github.ref_protected }}',
+  ]);
+  const script = guard.split('        run: |\n')[1];
+  const main = {
+    GITHUB_EVENT_NAME: 'push', GITHUB_REPOSITORY: 'hackelia-micrantha/amaryllis',
+    GITHUB_REF: 'refs/heads/main', PROTECTED_REF: 'true', TARGET_ENV: 'self-hosted',
+    RUNNER_NAME: 'niobium-ios-canary', XCODE_VERSION: '16.4', INSTALLED: '16.4',
+  };
+  function check(overrides, allowed) {
+    const result = spawnSync('bash', ['-c',
+      'xcodebuild() { echo "Xcode $INSTALLED"; }\n' + script,
+    ], { env: { ...main, ...overrides }, encoding: 'utf8' });
+    assert.equal(result.status, allowed ? 0 : 1, JSON.stringify(overrides) + result.stderr);
+  }
+  check({}, true);
+  for (const rejected of [
+    { GITHUB_REPOSITORY: 'fork/amaryllis' }, { GITHUB_REF: 'refs/heads/feature/test' },
+    { PROTECTED_REF: 'false' }, { TARGET_ENV: 'github-hosted' },
+    { RUNNER_NAME: 'another-mac' }, { INSTALLED: '16.3' },
+  ]) check(rejected, false);
+  for (const event of ['pull_request', 'merge_group']) {
+    check({ GITHUB_EVENT_NAME: event }, false);
+    check({ GITHUB_EVENT_NAME: event, TARGET_ENV: 'github-hosted' }, true);
+  }
+});
+
+test('iOS bootstrap stays separate from the Linux Nix boundary', () => {
   const ios = jobBlock('build-ios');
   assertContainsAll(ios, [
-    'runs-on: macos-15',
+    'persist-credentials: false',
+    'package-manager-cache: false',
+    "if: runner.environment == 'github-hosted' && env.turbo_cache_hit != 1",
+    "TURBO_FORCE: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}",
     'node-version-file: .nvmrc',
     'node .yarn/releases/yarn-3.6.1.cjs install --immutable',
     'node .yarn/releases/yarn-3.6.1.cjs turbo run build:ios',
@@ -454,7 +495,7 @@ test('release workflows preflight on project runners and publish exact artifacts
   }
 });
 
-test('Nix and hosted-native Node contracts retain the same major', () => {
+test('Nix and native Node contracts retain the same major', () => {
   const flake = readFileSync('flake.nix', 'utf8');
   const nvmrc = readFileSync('.nvmrc', 'utf8').trim();
 

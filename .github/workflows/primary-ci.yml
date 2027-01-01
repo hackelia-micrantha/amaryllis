@@ -468,24 +468,48 @@ jobs:
   build-ios:
     needs: changes
     if: needs.changes.outputs.run_native == 'true'
-    runs-on: macos-15
+    # Before activation, restrict the runner group to this workflow at refs/heads/main.
+    # PRs (including same-repo PRs) and merge groups must stay on disposable hosts.
+    runs-on: >-
+      ${{ github.repository == 'hackelia-micrantha/amaryllis' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          github.ref_protected && 'niobium-ios-canary' || 'macos-15' }}
     timeout-minutes: 35
     env:
       XCODE_VERSION: 16.4
       TURBO_CACHE_DIR: .turbo/ios
     steps:
+      - name: Validate iOS execution target before checkout
+        shell: bash
+        env:
+          TARGET_ENV: ${{ runner.environment }}
+          PROTECTED_REF: ${{ github.ref_protected }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == hackelia-micrantha/amaryllis ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$PROTECTED_REF" == true ]]
+            [[ "$TARGET_ENV" == self-hosted && "$RUNNER_NAME" == niobium-ios-canary ]]
+            [[ "$(xcodebuild -version | head -n 1)" == "Xcode $XCODE_VERSION" ]]
+          else
+            [[ "$TARGET_ENV" == github-hosted ]]
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup hosted native Node.js
+      - name: Setup native Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
 
       - name: Install dependencies with vendored Yarn
         run: node .yarn/releases/yarn-3.6.1.cjs install --immutable
 
       - name: Cache turborepo for iOS
+        if: runner.environment == 'github-hosted'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ env.TURBO_CACHE_DIR }}
@@ -494,6 +518,7 @@ jobs:
             ${{ runner.os }}-turborepo-ios-
 
       - name: Check turborepo cache for iOS
+        if: runner.environment == 'github-hosted'
         run: |
           TURBO_CACHE_STATUS=$(node -p "($(node .yarn/releases/yarn-3.6.1.cjs turbo run build:ios --cache-dir=\"${{ env.TURBO_CACHE_DIR }}\" --dry=json)).tasks.find(t => t.task === 'build:ios').cache.status")
 
@@ -502,7 +527,7 @@ jobs:
           fi
 
       - name: Use appropriate Xcode version
-        if: env.turbo_cache_hit != 1
+        if: runner.environment == 'github-hosted' && env.turbo_cache_hit != 1
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
@@ -515,6 +540,8 @@ jobs:
           bundle exec pod install --project-directory=ios
 
       - name: Build example for iOS
+        env:
+          TURBO_FORCE: ${{ runner.environment == 'self-hosted' && 'true' || 'false' }}
         run: |
           node .yarn/releases/yarn-3.6.1.cjs turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
