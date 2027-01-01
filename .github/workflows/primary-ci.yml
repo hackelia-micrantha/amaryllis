@@ -489,7 +489,8 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == hackelia-micrantha/amaryllis ]]; then
             [[ "$GITHUB_REF" == refs/heads/main && "$PROTECTED_REF" == true ]]
             [[ "$TARGET_ENV" == self-hosted && "$RUNNER_NAME" == niobium-ios-canary ]]
-            [[ "$(xcodebuild -version | head -n 1)" == "Xcode $XCODE_VERSION" ]]
+            version="$(xcodebuild -version)"
+            [[ "${version%%$'\n'*}" == "Xcode $XCODE_VERSION" ]]
           else
             [[ "$TARGET_ENV" == github-hosted ]]
           fi

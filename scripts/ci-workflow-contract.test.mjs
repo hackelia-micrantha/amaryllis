@@ -430,7 +430,7 @@ test('only protected upstream main pushes select the iOS canary', () => {
   };
   function check(overrides, allowed) {
     const result = spawnSync('bash', ['-c',
-      'xcodebuild() { echo "Xcode $INSTALLED"; }\n' + script,
+      'xcodebuild() { echo "Xcode $INSTALLED"; echo "Build version 16F6"; }\n' + script,
     ], { env: { ...main, ...overrides }, encoding: 'utf8' });
     assert.equal(result.status, allowed ? 0 : 1, JSON.stringify(overrides) + result.stderr);
   }
@@ -438,7 +438,7 @@ test('only protected upstream main pushes select the iOS canary', () => {
   for (const rejected of [
     { GITHUB_REPOSITORY: 'fork/amaryllis' }, { GITHUB_REF: 'refs/heads/feature/test' },
     { PROTECTED_REF: 'false' }, { TARGET_ENV: 'github-hosted' },
-    { RUNNER_NAME: 'another-mac' }, { INSTALLED: '16.3' },
+    { RUNNER_NAME: 'another-mac' }, { INSTALLED: '16.3' }, { INSTALLED: '16.40' },
   ]) check(rejected, false);
   for (const event of ['pull_request', 'merge_group']) {
     check({ GITHUB_EVENT_NAME: event }, false);
