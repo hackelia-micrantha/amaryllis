@@ -52,10 +52,6 @@ jest.mock('react-native-image-picker', () => ({
   launchImageLibrary: (...args: unknown[]) => mockLaunchImageLibrary(...args),
 }));
 
-jest.mock('react-native-progress', () => ({
-  Bar: () => null,
-}));
-
 jest.mock('../ImportModels', () => ({
   __esModule: true,
   default: () => null,
